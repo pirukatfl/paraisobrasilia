@@ -2364,7 +2364,7 @@ export interface Contact {
   createdAt?: string | null;
 }
 /**
- * Esconda itens do menu e escolha o link externo que só os assinantes veem.
+ * Os itens do menu do topo, no computador e no celular. Arraste pelo ícone à esquerda para mudar a ordem e use "Adicionar item" para criar um novo. Para tirar um item do ar sem perdê-lo, marque "Esconder este item"; apagar remove de vez. O rodapé repete só os itens originais do menu dos visitantes, com o texto e o link daqui.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "menu-do-site".
@@ -2372,42 +2372,85 @@ export interface Contact {
 export interface MenuDoSite {
   id: number;
   /**
-   * Itens marcados somem do menu do topo, do menu do celular e do rodapé. A página continua existindo. Para mostrar de novo, tire a marca.
+   * Se a lista ficar vazia, o menu original volta sozinho. Itens que abrem outro site abrem em nova aba.
    */
-  itensOcultos?:
-    | (
-        | 'festas'
-        | 'quem-somos'
-        | 'normas'
-        | 'regras'
-        | 'dicas'
-        | 'espaco'
-        | 'galeria'
-        | 'galeria-profissionais'
-        | 'galeria-amadoras'
-        | 'videos'
-        | 'galeria-videos-amadores'
-        | 'classisex'
-        | 'contos'
-        | 'dicas-hot'
-        | 'contato'
-        | 'promocao'
-        | 'assine-ja'
-        | 'area-do-assinante'
-        | 'meus-anuncios'
-        | 'minha-assinatura'
-        | 'trocar-senha'
-        | 'link-externo'
-      )[]
+  menuVisitantes?:
+    | {
+        rotulo: string;
+        acao: 'pagina' | 'externo' | 'submenu';
+        /**
+         * Página do site: comece com uma barra, por exemplo /espaco ou /modelos?tipo=amadoras. Outro site: o endereço completo, por exemplo https://exemplo.com.br.
+         */
+        link?: string | null;
+        /**
+         * O item some do site, mas a página continua existindo. Desmarque para mostrar de novo.
+         */
+        oculto?: boolean | null;
+        chave?: string | null;
+        /**
+         * Itens que aparecem quando o visitante abre este item. Só um nível.
+         */
+        submenu?:
+          | {
+              rotulo: string;
+              acao: 'pagina' | 'externo';
+              /**
+               * Página do site: comece com uma barra, por exemplo /espaco ou /modelos?tipo=amadoras. Outro site: o endereço completo, por exemplo https://exemplo.com.br.
+               */
+              link?: string | null;
+              /**
+               * O item some do site, mas a página continua existindo. Desmarque para mostrar de novo.
+               */
+              oculto?: boolean | null;
+              chave?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
     | null;
   /**
-   * Aparece só no menu de quem está logado como assinante, por último (abre em outra aba). Nunca aparece para visitantes, no rodapé nem no mapa do site.
+   * No computador, "Minha conta" reúne Meus anúncios, Minha assinatura e Trocar senha, e o botão Sair fica sempre no fim. Se a lista ficar vazia, o menu original volta sozinho.
    */
-  linkExterno?: {
-    ativo?: boolean | null;
-    rotulo?: string | null;
-    url?: string | null;
-  };
+  menuAssinantes?:
+    | {
+        rotulo: string;
+        acao: 'pagina' | 'externo' | 'submenu';
+        /**
+         * Página do site: comece com uma barra, por exemplo /espaco ou /modelos?tipo=amadoras. Outro site: o endereço completo, por exemplo https://exemplo.com.br.
+         */
+        link?: string | null;
+        /**
+         * O item some do site, mas a página continua existindo. Desmarque para mostrar de novo.
+         */
+        oculto?: boolean | null;
+        chave?: string | null;
+        /**
+         * Itens que aparecem quando o visitante abre este item. Só um nível.
+         */
+        submenu?:
+          | {
+              rotulo: string;
+              acao: 'pagina' | 'externo';
+              /**
+               * Página do site: comece com uma barra, por exemplo /espaco ou /modelos?tipo=amadoras. Outro site: o endereço completo, por exemplo https://exemplo.com.br.
+               */
+              link?: string | null;
+              /**
+               * O item some do site, mas a página continua existindo. Desmarque para mostrar de novo.
+               */
+              oculto?: boolean | null;
+              chave?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * A seção só aparece quando há uma promoção no ar; marque para nunca mostrá-la.
+   */
+  esconderPromocao?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2467,7 +2510,7 @@ export interface Promocao {
   createdAt?: string | null;
 }
 /**
- * Menu do topo, rodapé, confirmação de maioridade (18+), página não encontrada, página de erro, galeria e paginação. Selecione palavras para negrito, itálico, sublinhado ou riscado. Para voltar ao texto original, apague o campo e salve.
+ * Botão do menu, rodapé, confirmação de maioridade (18+), página não encontrada, página de erro, galeria e paginação. Selecione palavras para negrito, itálico, sublinhado ou riscado. Para voltar ao texto original, apague o campo e salve.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "textos-geral".
@@ -2528,286 +2571,10 @@ export interface TextosGeral {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Os itens do menu (nomes, links e submenus) são editados em Configurações → Menu do site.
+   */
   menuBotao?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuFestas?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuQuemSomos?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuNormas?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuRegras?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuDicas?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuEspaco?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Não aparece mais no menu: o item agora se chama Galeria (campos abaixo). Mantido só por segurança.
-   */
-  menuModelos?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuGaleria?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  menuGaleriaProfissionais?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  menuGaleriaAmadoras?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Só abre o submenu: não tem link.
-   */
-  menuVideos?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  menuGaleriaVideosAmadores?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuClassisex?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuContos?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuDicasHot?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuContato?: {
     root: {
       type: string;
       children: {
@@ -2841,97 +2608,7 @@ export interface TextosGeral {
     [k: string]: unknown;
   } | null;
   /**
-   * Também usado no rodapé.
-   */
-  menuAssineJa?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Também usado no rodapé.
-   */
-  menuAreaAssinante?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Só aparece para quem está logado.
-   */
-  menuMeusAnuncios?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Só aparece para quem está logado.
-   */
-  menuMinhaAssinatura?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Só aparece para quem está logado.
-   */
-  menuTrocarSenha?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Só aparece para quem está logado, no menu do computador: agrupa Meus anúncios, Minha assinatura, Trocar senha e Sair.
+   * Só aparece para quem está logado, no menu do computador: agrupa os itens de conta (Meus anúncios, Minha assinatura e Trocar senha) e o Sair.
    */
   menuMinhaConta?: {
     root: {
@@ -8711,6 +8388,39 @@ export interface TextosClassisex {
     [k: string]: unknown;
   } | null;
   /**
+   * Mantenha {n}: é o número de comentários.
+   */
+  comentarioCardVerTodos?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  comentarioCardResponder?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * Aqui a formatação não aparece (o texto é usado pelo Google, dentro de um campo, pelo navegador ou dentro de outra frase): vale só o texto.
    */
   comentarioPaginaGoogleTitulo?: {
@@ -13103,14 +12813,47 @@ export interface ContactSelect<T extends boolean = true> {
  * via the `definition` "menu-do-site_select".
  */
 export interface MenuDoSiteSelect<T extends boolean = true> {
-  itensOcultos?: T;
-  linkExterno?:
+  menuVisitantes?:
     | T
     | {
-        ativo?: T;
         rotulo?: T;
-        url?: T;
+        acao?: T;
+        link?: T;
+        oculto?: T;
+        chave?: T;
+        submenu?:
+          | T
+          | {
+              rotulo?: T;
+              acao?: T;
+              link?: T;
+              oculto?: T;
+              chave?: T;
+              id?: T;
+            };
+        id?: T;
       };
+  menuAssinantes?:
+    | T
+    | {
+        rotulo?: T;
+        acao?: T;
+        link?: T;
+        oculto?: T;
+        chave?: T;
+        submenu?:
+          | T
+          | {
+              rotulo?: T;
+              acao?: T;
+              link?: T;
+              oculto?: T;
+              chave?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  esconderPromocao?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -13142,28 +12885,7 @@ export interface TextosGeralSelect<T extends boolean = true> {
   googleDescricao?: T;
   pularConteudo?: T;
   menuBotao?: T;
-  menuFestas?: T;
-  menuQuemSomos?: T;
-  menuNormas?: T;
-  menuRegras?: T;
-  menuDicas?: T;
-  menuEspaco?: T;
-  menuModelos?: T;
-  menuGaleria?: T;
-  menuGaleriaProfissionais?: T;
-  menuGaleriaAmadoras?: T;
-  menuVideos?: T;
-  menuGaleriaVideosAmadores?: T;
-  menuClassisex?: T;
-  menuContos?: T;
-  menuDicasHot?: T;
-  menuContato?: T;
   menuPromocao?: T;
-  menuAssineJa?: T;
-  menuAreaAssinante?: T;
-  menuMeusAnuncios?: T;
-  menuMinhaAssinatura?: T;
-  menuTrocarSenha?: T;
   menuMinhaConta?: T;
   menuSair?: T;
   rodapeContatoTitulo?: T;
@@ -13614,6 +13336,8 @@ export interface TextosClassisexSelect<T extends boolean = true> {
   comentarioSoAssinantes?: T;
   comentarioCardVer?: T;
   comentarioCardComentar?: T;
+  comentarioCardVerTodos?: T;
+  comentarioCardResponder?: T;
   comentarioPaginaGoogleTitulo?: T;
   comentarioVerCompleto?: T;
   anunciarGoogleTitulo?: T;

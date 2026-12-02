@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { staffApi } from './helpers/api'
-import { headerMenu } from './helpers/menu'
+import { headerMenu, MENU_PADRAO_RESET, menuPadraoComOcultos } from './helpers/menu'
 
 // Promoção (novo planejamento 2026-11-01, item G; 2026-11-03: seção da home acima de "Como chegar", sem pop-up e sem item no menu).
 test.describe.configure({ mode: 'serial' })
@@ -48,7 +48,7 @@ const comoChegar = (page: Page) => page.getByRole('heading', { name: 'Como chega
 
 test.afterAll(async ({ request }) => {
   const api = await staffApi(request)
-  await api.updateGlobal('menu-do-site', { itensOcultos: [] })
+  await api.updateGlobal('menu-do-site', MENU_PADRAO_RESET)
   await api.dispose()
   await setPromocao(request, OFF)
 })
@@ -147,11 +147,11 @@ test('off, expired, not started yet or hidden in Menu do site: no section', asyn
   await page.goto('/')
   await expect(secao(page)).toBeVisible()
   const api = await staffApi(request)
-  await api.updateGlobal('menu-do-site', { itensOcultos: ['promocao'] })
+  await api.updateGlobal('menu-do-site', menuPadraoComOcultos([], true))
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Próximas festas' })).toBeVisible()
   await expect(secao(page)).toHaveCount(0)
-  await api.updateGlobal('menu-do-site', { itensOcultos: [] })
+  await api.updateGlobal('menu-do-site', MENU_PADRAO_RESET)
   await api.dispose()
   await context.close()
 })

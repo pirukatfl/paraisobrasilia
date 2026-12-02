@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { MENU_PADRAO_ASSINANTES, MENU_PADRAO_VISITANTES } from '../../../src/lib/site/menu'
 
 /**
  * The logged-in header menu: "Principal" on desktop, the opened "Menu" panel below xl (the project
@@ -36,4 +37,27 @@ const ITENS_DA_CONTA = ['Meus anúncios', 'Minha assinatura', 'Trocar senha']
 export async function rotulosNoTopo(menu: Locator, completo: string[]): Promise<string[]> {
   const desktop = (await menu.getByRole('button', { name: 'Minha conta' }).count()) > 0
   return desktop ? completo.filter((l) => !ITENS_DA_CONTA.includes(l)) : completo
+}
+
+/** "Menu do site" saved empty: both menus fall back to the original ones, nothing hidden. */
+export const MENU_PADRAO_RESET = { menuVisitantes: [], menuAssinantes: [], esconderPromocao: false }
+
+type LinhaPadrao = { chave?: string; oculto?: boolean; submenu?: LinhaPadrao[] }
+const comOcultos = (linhas: readonly LinhaPadrao[], chaves: string[]): LinhaPadrao[] =>
+  linhas.map((l) => ({
+    ...l,
+    oculto: !!l.chave && chaves.includes(l.chave),
+    ...(l.submenu ? { submenu: comOcultos(l.submenu, chaves) } : {}),
+  }))
+
+/**
+ * Body for the "Menu do site" global: the original menus written out as rows, with these item keys hidden
+ * (in both menus, like the old "Itens escondidos") and optionally the Promoção section hidden.
+ */
+export function menuPadraoComOcultos(chaves: string[], esconderPromocao = false) {
+  return {
+    menuVisitantes: comOcultos(MENU_PADRAO_VISITANTES as readonly LinhaPadrao[], chaves),
+    menuAssinantes: comOcultos(MENU_PADRAO_ASSINANTES as readonly LinhaPadrao[], chaves),
+    esconderPromocao,
+  }
 }

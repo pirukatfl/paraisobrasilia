@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
 
 import { staffApi } from './helpers/api'
+import { MENU_PADRAO_RESET, menuPadraoComOcultos } from './helpers/menu'
 
 // Home: three frames side by side on the desktop, stacked on the phone: ClassiSex first, then Contos and
 // Dicas Hot. A frame goes away with its menu item (Menu do site).
 test.describe.configure({ mode: 'serial' })
 
-const RESET = { itensOcultos: [], linkExterno: { ativo: true, rotulo: 'Pornô grátis', url: 'https://www.redtube.com.br/' } }
+const RESET = MENU_PADRAO_RESET
 const PARAGRAFOS = ['Primeiro parágrafo aberto.', 'Segundo parágrafo aberto.', 'Terceiro parágrafo.']
 
 test.beforeAll(async ({ request }) => {
@@ -51,7 +52,7 @@ test('the home has the ClassiSex, Contos and Dicas Hot frames, ClassiSex first',
 
 test('a frame disappears when its menu item is hidden', async ({ page, request }) => {
   const api = await staffApi(request)
-  await api.updateGlobal('menu-do-site', { ...RESET, itensOcultos: ['contos', 'classisex'] })
+  await api.updateGlobal('menu-do-site', menuPadraoComOcultos(['contos', 'classisex']))
   await api.dispose()
   await page.goto('/')
   const quadros = page.locator('[data-home-quadros] > section')

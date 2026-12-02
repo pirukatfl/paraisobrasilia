@@ -4,11 +4,28 @@ import { ExternalLink } from '@/components/ExternalLink'
 import { WhatsAppIcon } from '@/components/icons'
 import { pathForKey } from '@/lib/pages/keys'
 import { type ContactDTO, instagramUrl, telUrl, whatsappUrl } from '@/lib/site/contact'
-import { estaOculto } from '@/lib/site/menu'
+import { acharItem } from '@/lib/site/menu'
 import { getMenuConfig } from '@/lib/site/menu-queries'
 import { getContact } from '@/lib/site/queries'
 import { getTextos } from '@/lib/textos/queries'
 import { TextoRico } from '@/components/TextoRico'
+
+/** Items of the visitors' menu the footer repeats, in this order (Legal links are not menu items). */
+const RODAPE_CHAVES = [
+  'festas',
+  'quem-somos',
+  'normas',
+  'regras',
+  'dicas',
+  'espaco',
+  'galeria',
+  'classisex',
+  'contos',
+  'dicas-hot',
+  'contato',
+  'assine-ja',
+  'area-do-assinante',
+]
 
 const linkClass = 'type-label inline-flex min-h-11 items-center text-muted hover:text-text'
 
@@ -57,21 +74,12 @@ export async function Footer() {
   const contact = await loadContact()
   const [t, menu] = await Promise.all([getTextos('geral'), getMenuConfig()])
   const instagram = instagramUrl(contact?.instagram)
-  const navigate: FooterLink[] = ([
-    { key: 'festas', href: '/', label: <TextoRico valor={t.menuFestas} linha /> },
-    { key: 'quem-somos', href: pathForKey('quem-somos'), label: <TextoRico valor={t.menuQuemSomos} linha /> },
-    { key: 'normas', href: pathForKey('normas'), label: <TextoRico valor={t.menuNormas} linha /> },
-    { key: 'regras', href: pathForKey('regras'), label: <TextoRico valor={t.menuRegras} linha /> },
-    { key: 'dicas', href: pathForKey('dicas'), label: <TextoRico valor={t.menuDicas} linha /> },
-    { key: 'espaco', href: '/espaco', label: <TextoRico valor={t.menuEspaco} linha /> },
-    { key: 'galeria', href: '/modelos', label: <TextoRico valor={t.menuGaleria} linha /> },
-    { key: 'classisex', href: '/classisex', label: <TextoRico valor={t.menuClassisex} linha /> },
-    { key: 'contos', href: '/contos', label: <TextoRico valor={t.menuContos} linha /> },
-    { key: 'dicas-hot', href: '/dicas-hot', label: <TextoRico valor={t.menuDicasHot} linha /> },
-    { key: 'contato', href: '/contato', label: <TextoRico valor={t.menuContato} linha /> },
-    { key: 'assine-ja', href: '/assine-ja', label: <TextoRico valor={t.menuAssineJa} linha /> },
-    { key: 'area-do-assinante', href: '/area-do-assinante', label: <TextoRico valor={t.menuAreaAssinante} linha /> },
-  ] as FooterLink[]).filter((l) => !l.key || !estaOculto(l.key, menu.ocultos))
+  // Fixed list and order; text and link come from the item with the same key in the visitors' menu ("Menu do site"),
+  // so renaming it there renames it here. Gone when the item was deleted or hidden there.
+  const navigate: FooterLink[] = RODAPE_CHAVES.flatMap((key) => {
+    const item = acharItem(menu.visitantes, key)
+    return item && !item.external && !item.semLink ? [{ key, href: item.href, label: <TextoRico valor={item.label} linha /> }] : []
+  })
   const legal: FooterLink[] = [
     { href: pathForKey('termos'), label: <TextoRico valor={t.rodapeTermos} linha /> },
     { href: pathForKey('privacidade'), label: <TextoRico valor={t.rodapePrivacidade} linha /> },

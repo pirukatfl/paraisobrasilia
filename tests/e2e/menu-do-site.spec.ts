@@ -2,17 +2,17 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { staffApi } from './helpers/api'
 import { loginAsAssinante } from './helpers/assinante'
-import { abrirMinhaConta } from './helpers/menu'
+import { abrirMinhaConta, MENU_PADRAO_RESET, menuPadraoComOcultos } from './helpers/menu'
 
-// Menu do site (novo planejamento 2026-11-01): staff hide menu items in the panel, and the external link
-// is a members-only entry: it must never reach the public menu, the footer, the sitemap or the HTML of
-// a logged-out visitor.
+// Menu do site (novo planejamento 2026-11-01; editable since quick menu-editavel, 2026-12-02): staff create, rename, reorder,
+// hide and link the menu items in the panel, and the external link is a members-only entry: it must never reach the public
+// menu, the footer, the sitemap or the HTML of a logged-out visitor.
 test.describe.configure({ mode: 'serial' })
 
 const PASSWORD = 'senha-provisoria-1'
 const SUB = { email: 'menu-site@teste.local', name: 'Menu Site' }
 const EXTERNAL = 'https://www.redtube.com.br/'
-const RESET = { itensOcultos: [], linkExterno: { ativo: true, rotulo: 'Pornô grátis', url: EXTERNAL } }
+const RESET = MENU_PADRAO_RESET
 
 test.beforeAll(async ({ request }) => {
   const api = await staffApi(request)
@@ -83,7 +83,7 @@ test('logged in: Pornô grátis sits in the Vídeos group (no link), opens a new
 
 test('staff turn the external link off and it leaves the logged-in menu at once', async ({ page, request, isMobile }) => {
   const api = await staffApi(request)
-  await api.updateGlobal('menu-do-site', { linkExterno: { ativo: false } })
+  await api.updateGlobal('menu-do-site', menuPadraoComOcultos(['link-externo']))
   await api.dispose()
 
   await loginAsAssinante(page, SUB.email, PASSWORD)
@@ -104,7 +104,7 @@ test('hidden items leave the header menu, the mobile menu and the footer; the pa
   isMobile,
 }) => {
   const api = await staffApi(request)
-  await api.updateGlobal('menu-do-site', { itensOcultos: ['espaco', 'galeria', 'quem-somos', 'assine-ja'] })
+  await api.updateGlobal('menu-do-site', menuPadraoComOcultos(['espaco', 'galeria', 'quem-somos', 'assine-ja']))
 
   await page.goto('/')
   const menu = await headerMenu(page, isMobile)
@@ -122,9 +122,82 @@ test('hidden items leave the header menu, the mobile menu and the footer; the pa
   expect((await page.goto('/espaco'))?.status()).toBe(200)
 
   // showing it again
-  await api.updateGlobal('menu-do-site', { itensOcultos: [] })
+  await api.updateGlobal('menu-do-site', RESET)
   await api.dispose()
   await page.goto('/')
   const back = await headerMenu(page, isMobile)
   await expect(back.getByRole('link', { name: 'Espaço', exact: true })).toBeVisible()
+})
+
+test('staff rename one item, move another, add an item with a submenu and hide one: header (desktop and phone) and footer follow', async ({
+  page,
+  request,
+  isMobile,
+}) => {
+  const api = await staffApi(request)
+  // The original visitors' menu as rows, edited the way the panel does it
+  const base = menuPadraoComOcultos([]).menuVisitantes as { chave?: string; rotulo?: string; oculto?: boolean }[]
+  const por = (chave: string) => base.find((i) => i.chave === chave)!
+  await api.updateGlobal('menu-do-site', {
+    menuVisitantes: [
+      { ...por('festas'), rotulo: 'Agenda' }, // renamed
+      por('contato'), // moved up, right after Agenda
+      { rotulo: 'Novidades', acao: 'submenu', submenu: [{ rotulo: 'Blog da casa', acao: 'pagina', link: '/espaco' }] }, // new, with a submenu
+      { ...por('espaco'), oculto: true }, // hidden
+      ...base.filter((i) => !['festas', 'contato', 'espaco'].includes(i.chave!)),
+    ],
+  })
+
+  await page.goto('/')
+  const menu = await headerMenu(page, isMobile)
+  const topo = menu.getByRole('link', { name: 'Agenda', exact: true })
+  await expect(topo).toHaveAttribute('href', '/')
+  await expect(menu.getByRole('link', { name: 'Festas', exact: true })).toHaveCount(0)
+  await expect(menu.getByRole('link', { name: 'Espaço', exact: true })).toHaveCount(0)
+  // order: Agenda, Contato, Novidades (group), Quem somos...
+  const ordem = isMobile
+    ? await menu.locator(':scope > ul > li > a, :scope > ul > li > p').allTextContents()
+    : await menu.locator(':scope > ul > li').allTextContents()
+  const nomes = ordem.map((t) => t.trim())
+  expect(nomes.slice(0, 3).map((t) => t.replace(/\s+/g, ' '))).toEqual(['Agenda', 'Contato', 'Novidades'])
+  expect(nomes.indexOf('Quem somos')).toBeGreaterThan(2)
+  // the submenu of the new group
+  if (!isMobile) await menu.getByRole('button', { name: 'Novidades', exact: true }).click()
+  await expect(menu.getByRole('link', { name: 'Blog da casa' })).toHaveAttribute('href', '/espaco')
+
+  // footer: renamed item renamed, hidden one gone, the new one is not an original item
+  const footer = page.getByRole('navigation', { name: 'Rodapé' })
+  await expect(footer.getByRole('link', { name: 'Agenda', exact: true })).toHaveAttribute('href', '/')
+  await expect(footer.getByRole('link', { name: 'Festas', exact: true })).toHaveCount(0)
+  await expect(footer.getByRole('link', { name: 'Espaço', exact: true })).toHaveCount(0)
+  await expect(footer.getByRole('link', { name: /Novidades|Blog da casa/ })).toHaveCount(0)
+  await expect(footer.getByRole('link', { name: 'Contato' })).toBeVisible()
+
+  await api.updateGlobal('menu-do-site', RESET)
+  await api.dispose()
+  await page.goto('/')
+  const back = await headerMenu(page, isMobile)
+  await expect(back.getByRole('link', { name: 'Festas', exact: true })).toBeVisible()
+  await expect(back.getByRole('link', { name: 'Espaço', exact: true })).toBeVisible()
+  await expect(back.getByRole('link', { name: 'Agenda', exact: true })).toHaveCount(0)
+})
+
+test('the panel API refuses links that leave the site or run code', async ({ request }) => {
+  const api = await staffApi(request)
+  for (const link of ['javascript:alert(1)', '//evil.example', '/\\evil.example', 'espaco']) {
+    const res = await request.post('/api/globals/menu-do-site', {
+      headers: api.headers,
+      data: { menuVisitantes: [{ rotulo: 'X', acao: 'pagina', link }] },
+    })
+    expect(res.status(), link).toBe(400)
+  }
+  const externo = await request.post('/api/globals/menu-do-site', {
+    headers: api.headers,
+    data: { menuAssinantes: [{ rotulo: 'X', acao: 'externo', link: 'javascript:alert(1)' }] },
+  })
+  expect(externo.status()).toBe(400)
+  // nothing was saved: still the original menu
+  const doc = (await (await request.get('/api/globals/menu-do-site')).json()) as { menuVisitantes?: unknown[] }
+  expect(doc.menuVisitantes ?? []).toHaveLength(0)
+  await api.dispose()
 })
