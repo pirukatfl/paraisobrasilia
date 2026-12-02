@@ -3,7 +3,7 @@ import { definirArea } from '../tipos'
 export const geral = definirArea({
   slug: 'textos-geral',
   rotulo: 'Menu, rodapé e avisos gerais',
-  descricao: 'Menu do topo, rodapé, confirmação de maioridade (18+), página não encontrada, página de erro, galeria e paginação.',
+  descricao: 'Botão do menu, rodapé, confirmação de maioridade (18+), página não encontrada, página de erro, galeria e paginação.',
   campos: {
     // Google (default)
     googleTitulo: {
@@ -30,68 +30,23 @@ export const geral = definirArea({
     },
 
     // Menu
-    menuBotao: { rotulo: 'Botão do menu no celular', padrao: 'Menu', secao: 'Menu' },
-    menuFestas: { rotulo: 'Menu: Festas', padrao: 'Festas', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuQuemSomos: { rotulo: 'Menu: Quem somos', padrao: 'Quem somos', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuNormas: { rotulo: 'Menu: Normas', padrao: 'Normas', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuRegras: { rotulo: 'Menu: Regras', padrao: 'Regras', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuDicas: { rotulo: 'Menu: Dicas', padrao: 'Dicas', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuEspaco: { rotulo: 'Menu: Espaço', padrao: 'Espaço', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuModelos: {
-      rotulo: 'Menu: Profissionais e amadoras (antigo)',
-      padrao: 'Profissionais e amadoras',
+    menuBotao: {
+      rotulo: 'Botão do menu no celular',
+      padrao: 'Menu',
       secao: 'Menu',
-      ajuda: 'Não aparece mais no menu: o item agora se chama Galeria (campos abaixo). Mantido só por segurança.',
+      ajuda: 'Os itens do menu (nomes, links e submenus) são editados em Configurações → Menu do site.',
     },
-    menuGaleria: { rotulo: 'Menu: Galeria', padrao: 'Galeria', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuGaleriaProfissionais: {
-      rotulo: 'Menu: Galeria → Profissionais',
-      padrao: 'Profissionais',
-      secao: 'Menu',
-    },
-    menuGaleriaAmadoras: { rotulo: 'Menu: Galeria → Amadoras', padrao: 'Amadoras', secao: 'Menu' },
-    menuVideos: { rotulo: 'Menu: Vídeos', padrao: 'Vídeos', secao: 'Menu', ajuda: 'Só abre o submenu: não tem link.' },
-    menuGaleriaVideosAmadores: { rotulo: 'Menu: Vídeos → Amadores', padrao: 'Amadores', secao: 'Menu' },
-    menuClassisex: { rotulo: 'Menu: ClassiSex', padrao: 'ClassiSex', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuContos: { rotulo: 'Menu: Contos', padrao: 'Contos', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuDicasHot: { rotulo: 'Menu: Dicas Hot', padrao: 'Dicas Hot', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuContato: { rotulo: 'Menu: Contato', padrao: 'Contato', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
     menuPromocao: {
       rotulo: 'Título da seção Promoção (página inicial)',
       padrao: 'Promoção',
       secao: 'Menu',
       ajuda: 'Só aparece quando a promoção não tem título. Não é mais item do menu: a promoção fica na página inicial, acima de Como chegar.',
     },
-    menuAssineJa: { rotulo: 'Menu: Assine Já', padrao: 'Assine Já', secao: 'Menu', ajuda: 'Também usado no rodapé.' },
-    menuAreaAssinante: {
-      rotulo: 'Menu: Área do assinante',
-      padrao: 'Área do assinante',
-      secao: 'Menu',
-      ajuda: 'Também usado no rodapé.',
-    },
-    menuMeusAnuncios: {
-      rotulo: 'Menu do assinante: Meus anúncios',
-      padrao: 'Meus anúncios',
-      secao: 'Menu',
-      ajuda: 'Só aparece para quem está logado.',
-    },
-    menuMinhaAssinatura: {
-      rotulo: 'Menu do assinante: Minha assinatura',
-      padrao: 'Minha assinatura',
-      secao: 'Menu',
-      ajuda: 'Só aparece para quem está logado.',
-    },
-    menuTrocarSenha: {
-      rotulo: 'Menu do assinante: Trocar senha',
-      padrao: 'Trocar senha',
-      secao: 'Menu',
-      ajuda: 'Só aparece para quem está logado.',
-    },
     menuMinhaConta: {
       rotulo: 'Menu do assinante: Minha conta',
       padrao: 'Minha conta',
       secao: 'Menu',
-      ajuda: 'Só aparece para quem está logado, no menu do computador: agrupa Meus anúncios, Minha assinatura, Trocar senha e Sair.',
+      ajuda: 'Só aparece para quem está logado, no menu do computador: agrupa os itens de conta (Meus anúncios, Minha assinatura e Trocar senha) e o Sair.',
     },
     menuSair: {
       rotulo: 'Menu do assinante: Sair',

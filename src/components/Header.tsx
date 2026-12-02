@@ -6,7 +6,7 @@ import { Nav } from '@/components/Nav'
 import { SairBotao } from '@/components/SairBotao'
 import { getAssinante } from '@/lib/assinantes/session'
 import { getMenuConfig } from '@/lib/site/menu-queries'
-import { getMemberNavItems, getNavItems, VERSAO_ANTERIOR_ITEM } from '@/lib/site/nav'
+import { getMemberNavItems, getNavItems } from '@/lib/site/nav'
 import { getTextos } from '@/lib/textos/queries'
 
 async function isLoggedIn(): Promise<boolean> {
@@ -22,9 +22,8 @@ async function isLoggedIn(): Promise<boolean> {
 export async function Header() {
   const logado = await isLoggedIn()
   const [t, menu] = await Promise.all([getTextos('geral'), getMenuConfig()])
-  // The external link exists only in the logged-in list: the public menu is built without it
-  // Link to the previous site: last item of the menu, for everyone (desktop and mobile), opens in a new tab
-  const items = [...(logado ? getMemberNavItems(t, menu) : getNavItems(t, menu)), VERSAO_ANTERIOR_ITEM]
+  // Each list is its own data in "Menu do site" (the subscribers' external link and "Acessar versão anterior" included)
+  const items = logado ? getMemberNavItems(menu) : getNavItems(menu)
   return (
     <HeaderShell>
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-2 lg:px-8">

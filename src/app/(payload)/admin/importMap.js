@@ -28,6 +28,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { TrechoAbertoPanel as TrechoAbertoPanel_d1407765f506ff1813efd7276a9239fb } from '../../../components/admin/contos/TrechoAbertoPanel'
+import { ItemMenuRowLabel as ItemMenuRowLabel_135cf47ed6e9b8b0148cf6628b5011fc } from '../../../components/admin/menu/ItemMenuRowLabel'
 import { default as default_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
 import { default as default_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { SairTopo as SairTopo_39aa86c6a6adb1a605542fd24d2c1de1 } from '../../../components/admin/SairTopo'
@@ -70,6 +71,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/contos/TrechoAbertoPanel#TrechoAbertoPanel": TrechoAbertoPanel_d1407765f506ff1813efd7276a9239fb,
+  "/components/admin/menu/ItemMenuRowLabel#ItemMenuRowLabel": ItemMenuRowLabel_135cf47ed6e9b8b0148cf6628b5011fc,
   "/components/admin/Icon#default": default_dfe4008080d895d460898c3a6155e9ba,
   "/components/admin/Logo#default": default_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/SairTopo#SairTopo": SairTopo_39aa86c6a6adb1a605542fd24d2c1de1,

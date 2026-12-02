@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { staffApi } from './helpers/api'
+import { MENU_PADRAO_RESET, menuPadraoComOcultos } from './helpers/menu'
 
 // Home sections after the agenda: 4 space photos (lightbox with all), 4 gallery photos, no "Quem somos".
 test.describe.configure({ mode: 'serial' })
@@ -13,7 +14,7 @@ test.afterAll(async ({ request }) => {
   const api = await staffApi(request)
   await api.deleteAll('space-items')
   await api.deleteAll('models')
-  await api.updateGlobal('menu-do-site', { itensOcultos: [] })
+  await api.updateGlobal('menu-do-site', MENU_PADRAO_RESET)
 })
 
 test('"Conheça o espaço": 4 small photos, a click opens the lightbox with all items', async ({ page, request }) => {
@@ -80,10 +81,10 @@ test('"Galeria": cover photos of 4 models, each linking to its page; hidden with
   await expect(page).toHaveURL(/\/modelos\/bella$/)
 
   // staff hid "Galeria" in Menu do site: the section goes away too
-  await api.updateGlobal('menu-do-site', { itensOcultos: ['galeria'] })
+  await api.updateGlobal('menu-do-site', menuPadraoComOcultos(['galeria']))
   await page.goto('/')
   await expect(page.getByRole('region', { name: 'Galeria' })).toHaveCount(0)
-  await api.updateGlobal('menu-do-site', { itensOcultos: [] })
+  await api.updateGlobal('menu-do-site', MENU_PADRAO_RESET)
 })
 
 test('order: agenda, list of other parties, space, gallery, then the house boxes; no "Quem somos" block', async ({ page, request }) => {

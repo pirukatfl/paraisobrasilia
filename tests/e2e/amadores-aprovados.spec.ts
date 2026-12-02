@@ -6,6 +6,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { STAFF_EMAIL, STAFF_PASSWORD } from './helpers/staff'
 import { staffApi } from './helpers/api'
 import { loginAsAssinante } from './helpers/assinante'
+import { MENU_PADRAO_RESET } from './helpers/menu'
 
 // Client decision 2026-11-10: photos and videos sent by the public and approved by staff go on the site.
 // Photos: a card next to the amateur models in Galeria → Amadoras (page /amadoras/{id}). Videos: /videos-amadores
@@ -74,7 +75,7 @@ test.beforeAll(async ({ request }) => {
 
 test.afterAll(async ({ request }) => {
   const api = await staffApi(request)
-  await api.updateGlobal('menu-do-site', { itensOcultos: [] })
+  await api.updateGlobal('menu-do-site', MENU_PADRAO_RESET)
   await api.deleteAll('envios-midia')
   await api.deleteAll('assinantes')
   await api.dispose()

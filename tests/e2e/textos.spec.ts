@@ -6,7 +6,7 @@ import { loginAsStaff, STAFF_EMAIL, STAFF_PASSWORD } from './helpers/staff'
 test.describe.configure({ mode: 'serial' })
 
 const TITULO_NOVO = 'Festas que vêm aí'
-const MENU_NOVO = 'Agenda'
+const RODAPE_NOVO = 'Agenda'
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: 'pb_age_ok', value: '1', url: baseURL! }])
@@ -27,7 +27,7 @@ async function salvar(
 // Every field is an editor: null = emptied editor = original text
 async function limpar(request: import('@playwright/test').APIRequestContext) {
   await salvar(request, 'textos-inicio', { tituloProximasFestas: null, classisexBotao: null })
-  await salvar(request, 'textos-geral', { menuFestas: null })
+  await salvar(request, 'textos-geral', { rodapeNavegueTitulo: null })
   await salvar(request, 'textos-espaco', { intro: null })
   await salvar(request, 'textos-contato', { descricaoGoogle: null })
 }
@@ -64,19 +64,19 @@ test('textos trocados pelo painel aparecem no site e apagar volta ao original', 
   await expect(page.getByRole('heading', { name: 'Próximas festas' })).toBeVisible()
 
   await salvar(request, 'textos-inicio', { tituloProximasFestas: rico(TITULO_NOVO) })
-  await salvar(request, 'textos-geral', { menuFestas: rico(MENU_NOVO) })
+  await salvar(request, 'textos-geral', { rodapeNavegueTitulo: rico(RODAPE_NOVO) })
 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: TITULO_NOVO })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Próximas festas' })).toHaveCount(0)
-  await expect(page.getByRole('contentinfo').getByRole('link', { name: MENU_NOVO, exact: true })).toBeVisible()
+  await expect(page.getByRole('contentinfo').getByRole('heading', { name: RODAPE_NOVO, exact: true })).toBeVisible()
 
   await limpar(request)
 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Próximas festas' })).toBeVisible()
   await expect(page.getByRole('heading', { name: TITULO_NOVO })).toHaveCount(0)
-  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Festas', exact: true })).toBeVisible()
+  await expect(page.getByRole('contentinfo').getByRole('heading', { name: 'Navegue', exact: true })).toBeVisible()
 })
 
 test('visitante anônimo não consegue alterar os textos', async ({ request }) => {
