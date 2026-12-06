@@ -261,11 +261,8 @@ export async function countCommentsByAd(payload: Payload, adIds: number[]): Prom
   return out
 }
 
-/** Roots shown under each card of the boards (the newest ones); the rest is read on the ad page. */
-export const COMENTARIOS_NO_CARD = 3
-
 /**
- * Newest published comments of a whole page of ads, with their replies, for the boards (one query,
+ * All published comments of a whole page of ads, with their replies, for the boards (one query,
  * no N+1). `verContatos` is decided by the caller from the session: false redacts every contact on
  * the server. `meu` is always false here (deleting happens on the ad page).
  */
@@ -293,7 +290,8 @@ export async function threadsByAd(
   }
   for (const [adId, list] of byAd) {
     const thread = toComentarioDTOs(list, { verContatos, now })
-    out.set(adId, thread.slice(-COMENTARIOS_NO_CARD))
+    // Every approved comment is shown: a cap here hid approved ones (the card said "ver todos")
+    out.set(adId, thread)
   }
   return out
 }

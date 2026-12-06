@@ -102,7 +102,7 @@ export default async function ClassisexPage({
           euSou={filters.euSou}
           cidade={filters.cidade}
           idade={filters.idade}
-          gridClassName="mt-8 grid gap-4 md:grid-cols-2"
+          gridClassName="mt-8 flex flex-col gap-4"
           noscriptPagination={
             <Pagination
               basePath={PATH}

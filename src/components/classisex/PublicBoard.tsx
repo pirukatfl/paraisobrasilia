@@ -63,7 +63,7 @@ export async function PublicBoard({
           initialPage={result.page}
           totalPages={result.totalPages}
           euSou={filters.euSou}
-          gridClassName="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+          gridClassName="mt-8 flex flex-col gap-4"
           noscriptPagination={paginationEl}
         />
       )}
