@@ -250,12 +250,10 @@ export async function countCommentsByAd(payload: Payload, adIds: number[]): Prom
     overrideAccess: true,
   })
   const rows = docs as unknown as { id: number; ad?: unknown; parent?: unknown }[]
-  const published = new Set(rows.map((r) => r.id))
   for (const row of rows) {
     const adId = relId(row.ad)
-    const rootId = relId(row.parent)
-    // A reply whose root is hidden is not shown, so it is not counted either
-    if (adId === null || (rootId !== null && !published.has(rootId))) continue
+    // Every published comment counts (an orphan reply is shown as a comment of its own)
+    if (adId === null) continue
     out.set(adId, (out.get(adId) ?? 0) + 1)
   }
   return out

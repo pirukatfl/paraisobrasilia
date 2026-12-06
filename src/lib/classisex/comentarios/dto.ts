@@ -64,8 +64,9 @@ const rootIdOf = (parent: unknown): number | null => {
 }
 
 /**
- * Builds the thread: roots and their replies, both in chronological order. A reply whose root is
- * not in `docs` (hidden or deleted) is dropped with it. One level only.
+ * Builds the thread: roots and their replies, both in chronological order. One level only. A reply
+ * whose root is not in `docs` (hidden, deleted or still pending) is NOT dropped: it is listed as a
+ * comment of its own, so every approved comment is visible to everyone.
  */
 export function toComentarioDTOs(
   docs: ComentarioDocLike[],
@@ -89,8 +90,10 @@ export function toComentarioDTOs(
   }
   const roots = new Map<number, ComentarioDTO>()
   const out: ComentarioDTO[] = []
+  const present = new Set(sorted.map((d) => d.id))
   for (const doc of sorted) {
-    if (rootIdOf(doc.parent) === null) {
+    const rootId = rootIdOf(doc.parent)
+    if (rootId === null || !present.has(rootId)) {
       const dto = toDTO(doc)
       roots.set(doc.id, dto)
       out.push(dto)

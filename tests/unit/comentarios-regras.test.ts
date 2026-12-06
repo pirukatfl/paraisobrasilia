@@ -78,12 +78,12 @@ describe('DTO dos comentários', () => {
     { id: 2, apelido: 'Teo', texto: 'Outro\n\ncomentário', createdAt: '2026-11-03T17:05:00.000Z' },
   ]
 
-  it('monta o fio em ordem cronológica, respostas sob a raiz, e descarta resposta sem raiz', () => {
+  it('monta o fio em ordem cronológica, respostas sob a raiz, e mostra resposta sem raiz publicada como comentário próprio', () => {
     const out = toComentarioDTOs(docs, { verContatos: true, now: NOW })
-    expect(out.map((c) => c.id)).toEqual([1, 2])
+    expect(out.map((c) => c.id)).toEqual([1, 2, 4])
     expect(out[0].respostas.map((r) => r.id)).toEqual([3])
     expect(out[0].respostas[0].doAnunciante).toBe(true)
-    expect(JSON.stringify(out)).not.toContain('Órfã')
+    expect(JSON.stringify(out)).toContain('Órfã')
   })
 
   it('não-assinante: contatos do texto saem no servidor, nada de autor no DTO', () => {
